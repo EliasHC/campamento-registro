@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración - Campamento Legado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <div class="max-w-7xl mx-auto bg-white p-6 rounded-2xl shadow-lg">
+        <h1 class="text-2xl font-bold mb-4">Inscripciones</h1>
+
+        <!-- Filtros -->
+        <div class="flex flex-wrap gap-4 mb-4">
+            <input id="filterID" type="number" placeholder="Filtrar por ID" class="border p-2 rounded-lg">
+            <input id="filterNombre" type="text" placeholder="Filtrar por nombre" class="border p-2 rounded-lg">
+            <input id="filterCorreo" type="text" placeholder="Filtrar por correo" class="border p-2 rounded-lg">
+            <select id="filterEstado" class="border p-2 rounded-lg">
+                <option value="">Todos los estados</option>
+                <option value="aprobado">Aprobado</option>
+                <option value="pendiente">Pendiente</option>
+            </select>
+            <button onclick="generarPDF()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Generar PDF</button>
+        </div>
+
+        <!-- Total Pagado -->
+        <div id="totalPagado" class="mb-4 text-lg font-semibold">
+            Total Pagado: $0
+        </div>
+
+        <!-- Tabla -->
+        <div class="overflow-x-auto">
+            <table class="w-full table-auto border-collapse border border-gray-300">
+                <thead class="bg-blue-600 text-white">
+                    <tr>
+                        <th class="border px-4 py-2">ID</th>
+                        <th class="border px-4 py-2">Nombre</th>
+                        <th class="border px-4 py-2">Correo</th>
+                        <th class="border px-4 py-2">Monto Pagado</th>
+                        <th class="border px-4 py-2">Estado</th>
+                        <th class="border px-4 py-2">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaBody">
+                    <% inscripciones.forEach(insc => { %>
+                        <tr class="hover:bg-gray-100">
+                            <td class="border px-4 py-2">
+                                <%= insc.inscripcion_id %>
+                            </td>
+                            <td class="border px-4 py-2">
+                                <%= insc.nombre_completo %>
+                            </td>
+                            <td class="border px-4 py-2">
+                                <%= insc.correo %>
+                            </td>
+                            <td class="border px-4 py-2 monto">
+                                <%= insc.total_pagado || 0 %>
+                            </td>
+                            <td class="border px-4 py-2" id="estado-<%= insc.inscripcion_id %>">
+                                <%= insc.estado_pago %>
+                            </td>
+                            <td class="border px-4 py-2 text-center">
+                                <button onclick="verDetalles(<%= insc.inscripcion_id %>)" class="text-blue-600 hover:text-blue-800">🔍</button>
+                            </td>
+                        </tr>
+                        <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <br>
+        <!-- Botón Salir -->
+        <a href="/" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                Salir
+            </a>
+    </div>
+
+    <!-- Modal Detalles -->
+    <div id="modalDetalles" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center">
+        <div class="bg-white p-6 rounded-xl w-96 relative max-h-[80vh] overflow-y-auto">
+            <button onclick="cerrarModal()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-800">✖</button>
+            <h2 class="text-xl font-bold mb-4">Detalles de la inscripción</h2>
+            <p><strong>Nombre:</strong> <span id="nombreInscrito"></span></p>
+            <p><strong>Correo:</strong> <span id="correoInscrito"></span></p>
+            <p><strong>Iglesia:</strong> <span id="iglesiaInscrito"></span></p>
+            <h3 class="font-semibold mt-4 mb-2">Pagos:</h3>
+            <div id="listaPagos" class="space-y-4"></div>
+            <p class="font-semibold mt-4">Total de Pagos: $<span id="totalPagosDetalle">0</span></p>
+        </div>
+    </div>
+
+
+
+    <script>
+        const filterID = document.getElementById("filterID");
+        const filterNombre = document.getElementById("filterNombre");
+        const filterCorreo = document.getElementById("filterCorreo");
+        const filterEstado = document.getElementById("filterEstado");
+        const tablaBody = document.getElementById("tablaBody");
+        const filasOriginales = Array.from(tablaBody.querySelectorAll("tr"));
+
+        function actualizarTotal() {
+            let total = 0;
+            const filas = Array.from(tablaBody.querySelectorAll("tr"));
+            filas.forEach(fila => {
+                const monto = parseFloat(fila.querySelector(".monto").textContent) || 0;
+                total += monto;
+            });
+            document.getElementById("totalPagado").textContent = `Total Pagado: $${total.toFixed(2)}`;
+        }
+
+        function filtrarTabla() {
+            const idVal = filterID.value;
+            const nombreVal = filterNombre.value.toLowerCase();
+            const correoVal = filterCorreo.value.toLowerCase();
+            const estadoVal = filterEstado.value.toLowerCase();
+
+            tablaBody.innerHTML = "";
+            filasOriginales.forEach(fila => {
+                const celdas = fila.querySelectorAll("td");
+                const id = celdas[0].textContent;
+                const nombre = celdas[1].textContent.toLowerCase();
+                const correo = celdas[2].textContent.toLowerCase();
+                const estado = celdas[4].textContent.toLowerCase();
+
+                if ((idVal === "" || id.includes(idVal)) &&
+                    nombre.includes(nombreVal) &&
+                    correo.includes(correoVal) &&
+                    (estadoVal === "" || estado === estadoVal)) {
+                    tablaBody.appendChild(fila);
+                }
+            });
+
+            actualizarTotal(); // <-- actualiza total al filtrar
+        }
+
+        filterID.addEventListener("input", filtrarTabla);
+        filterNombre.addEventListener("input", filtrarTabla);
+        filterCorreo.addEventListener("input", filtrarTabla);
+        filterEstado.addEventListener("change", filtrarTabla);
+
+        function generarPDF() {
+            window.open("/reporte-pdf", "_blank");
+        }
+
+        async function verDetalles(id) {
+            try {
+                const res = await fetch(`/inscripciones/detalles/${id}`);
+                if (!res.ok) throw new Error("Error al obtener los detalles");
+                const data = await res.json();
+
+                document.getElementById('nombreInscrito').textContent = data.nombre_completo;
+                document.getElementById('correoInscrito').textContent = data.correo;
+                document.getElementById('iglesiaInscrito').textContent = data.iglesia;
+
+                const listaPagos = document.getElementById('listaPagos');
+                listaPagos.innerHTML = "";
+
+                let totalDetalle = 0;
+
+                if (!data.pagos || data.pagos.length === 0) {
+                    listaPagos.innerHTML = "<p>No hay pagos registrados.</p>";
+                } else {
+                    data.pagos.forEach(p => {
+                                totalDetalle += parseFloat(p.monto_pagado) || 0;
+
+                                const pagoDiv = document.createElement("div");
+                                pagoDiv.classList.add("border", "p-2", "rounded-lg", "bg-gray-50");
+                                pagoDiv.innerHTML = `
+                            <p><strong>Fecha:</strong> ${new Date(p.fecha_pago).toLocaleString()}</p>
+                            <p><strong>Monto:</strong> $${p.monto_pagado}</p>
+                            <p><strong>Observaciones:</strong> ${p.observaciones || "-"}</p>
+                            ${p.foto ? `<img src="${p.foto}" class="mt-2 w-full h-40 object-cover rounded-lg">` : ""}
+                        `;
+                        listaPagos.appendChild(pagoDiv);
+                    });
+                }
+
+                document.getElementById("totalPagosDetalle").textContent = totalDetalle.toFixed(2);
+
+                document.getElementById('modalDetalles').classList.remove('hidden');
+                document.getElementById('modalDetalles').classList.add('flex');
+            } catch (err) {
+                console.error(err);
+                alert('Error al obtener los detalles');
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalDetalles').classList.add('hidden');
+            document.getElementById('modalDetalles').classList.remove('flex');
+        }
+
+        // Calcular total al cargar la página
+        actualizarTotal();
+    </script>
+
+</body>
+
+</html>

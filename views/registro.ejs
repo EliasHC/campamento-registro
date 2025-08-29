@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registro Campamento Legado 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen flex items-center justify-center">
+
+    <!-- Fondo -->
+    <div class="fixed inset-0 z-0">
+        <img src="/images/legado.jpg" alt="Campamento" class="w-full h-full object-cover brightness-50">
+    </div>
+
+    <!-- Contenedor -->
+    <div class="relative z-10 w-full max-w-2xl p-10 rounded-3xl bg-white/0 backdrop-blur-md shadow-2xl">
+
+        <!-- Título -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white">Registro Campamento Legado 2025</h1>
+            <p class="text-white mt-2">¡Vive la experiencia Legado llena de aventuras y diversión!</p>
+        </div>
+
+        <!-- Formulario -->
+        <form action="/inscripcion" method="POST" enctype="multipart/form-data" class="space-y-6">
+
+            <!-- Datos Personales -->
+            <div>
+                <h2 class="text-lg font-semibold text-white mb-3">👤 Datos Personales</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" name="nombre_completo" placeholder="Nombre Completo" required class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400" />
+                    <input type="number" name="edad" placeholder="Edad" required class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400" />
+                    <input type="text" name="telefono" placeholder="Teléfono" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400" />
+                    <input type="email" name="correo" placeholder="Correo" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400" />
+                    <input type="text" name="iglesia" placeholder="Iglesia" required class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400 md:col-span-2" />
+                </div>
+            </div>
+
+            <!-- Salud -->
+            <div>
+                <h2 class="text-lg font-semibold text-white mb-3">🩺 Información Médica</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <textarea name="alergias" placeholder="Alergias" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400"></textarea>
+                    <textarea name="enfermedades" placeholder="Enfermedades" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400"></textarea>
+                </div>
+            </div>
+
+            <!-- Motivación -->
+            <div>
+                <h2 class="text-lg font-semibold text-white mb-3">✨ Motivación</h2>
+                <textarea name="alegrias" placeholder="¿Qué esperas o qué quieres expresar?" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400"></textarea>
+            </div>
+
+            <!-- Pago -->
+            <div>
+                <h2 class="text-lg font-semibold text-white mb-3">💰 Información de Pago</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <select name="tipo_pago" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400">
+                        <option value="abono">Abono</option>
+                        <option value="completo">Pago Completo</option>
+                    </select>
+                    <input type="number" step="0.01" name="monto_pagado" placeholder="Monto Pagado" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-400" />
+                </div>
+            </div>
+
+            <!-- Foto -->
+            <div>
+                <h2 class="text-lg font-semibold text-white mb-3">📷 Foto del Participante</h2>
+                <input type="file" name="foto" accept="image/*" required class="w-full p-3 border rounded-xl bg-white focus:ring-2 focus:ring-green-400" />
+            </div>
+
+            <!-- Botón -->
+            <div class="text-center">
+                <button type="submit" class="w-full bg-blue-500 text-white font-semibold p-4 rounded-xl hover:bg-blue-600 shadow-lg transition">
+                    ✅ Registrar Participante
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+
+<!-- Botón flotante Admin -->
+<div class="fixed bottom-6 right-6 z-50">
+    <button id="btnAdmin" class="bg-blue-900 text-white p-4 rounded-full shadow-lg hover:bg-blue-800 transition">
+        🔑 Admin
+    </button>
+</div>
+
+<!-- Modal Admin -->
+<div id="adminModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md relative">
+        <h2 class="text-xl font-bold mb-4">Administrador</h2>
+
+        <!-- Cerrar Modal -->
+        <button id="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700">&times;</button>
+
+        <!-- Form Login -->
+        <form id="loginForm" action="/admin-login" method="POST" class="space-y-4">
+            <input type="text" name="user" placeholder="Usuario" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-yellow-400" required />
+            <input type="password" name="pass" placeholder="Contraseña" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-yellow-400" required />
+            <button type="submit" class="w-full bg-blue-900 text-white font-semibold p-3 rounded-xl hover:bg-blue-800 transition">
+                Entrar
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const btnAdmin = document.getElementById("btnAdmin");
+    const adminModal = document.getElementById("adminModal");
+    const closeModal = document.getElementById("closeModal");
+
+    btnAdmin.addEventListener("click", () => {
+        adminModal.classList.remove("hidden");
+        adminModal.classList.add("flex");
+    });
+
+    closeModal.addEventListener("click", () => {
+        adminModal.classList.add("hidden");
+        adminModal.classList.remove("flex");
+    });
+</script>
